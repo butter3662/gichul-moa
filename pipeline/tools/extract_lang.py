@@ -1,4 +1,4 @@
-"""국어·영어 문항의 글자를 뽑아 pipeline/data/texts_lang.json.gz 에 저장한다 (다른 채팅에서 지문 찾기용).
+"""국어·영어 문항의 글자를 뽑아 pipeline/data/texts_lang.json.gz 에 저장한다 (공개 저장소엔 올리지 않고 비공개 gichul-file/texts/ 에 둔다) (다른 채팅에서 지문 찾기용).
 {"passages": {지문키: 지문 텍스트}, "items": {item_id: {"p": 지문키 또는 "", "q": 문제 텍스트, "e": 해설 텍스트}}}"""
 import os, json, gzip, pymupdf
 from concurrent.futures import ProcessPoolExecutor
