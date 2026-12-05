@@ -64,7 +64,7 @@
 </head>
 <body>
 <header>
-  <div><h1>기출모아 <span class="ver">v1.0.7</span></h1><div class="muted">원하는 조건을 고르시면 문제지와 해설지 PDF를 바로 열어 볼 수 있게 만들어 드려요</div></div>
+  <div><h1>기출모아 <span class="ver">v1.0.8</span></h1><div class="muted">원하는 조건을 고르시면 문제지와 해설지 PDF를 바로 열어 볼 수 있게 만들어 드려요</div></div>
   <div class="who" id="who"></div>
 </header>
 <main>
@@ -338,12 +338,13 @@ async function loadReqs() {
   const { data, error } = await sb.from("gichul_requests").select("id,email,query,status,message,item_count,created_at,files,item_ids").gte("created_at", new Date(Date.now() - 864e5).toISOString()).order("created_at", { ascending:false }).limit(10);
   if (error) { $("reqs").textContent = "기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요."; return; }
   if (!data.length) { $("reqs").textContent = "아직 요청하신 문제집이 없어요."; return; }
-  const paths = data.flatMap(r => (r.files || []).map(f => f.path));
+  // 저장소 안 이름은 번호(1.pdf)라서, 받을 때 파일 이름이 문제집 이름으로 나오게 download 이름을 붙인다
+  const fl = data.flatMap(r => r.files || []);
   const urls = {};
-  if (paths.length) {
-    const { data: su } = await sb.storage.from("gichul-pdf").createSignedUrls(paths, 3600);
-    (su || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
-  }
+  await Promise.all(fl.map(async f => {
+    const { data: su } = await sb.storage.from("gichul-pdf").createSignedUrl(f.path, 3600, { download: f.name });
+    if (su?.signedUrl) urls[f.path] = su.signedUrl;
+  }));
   const ids = [...new Set(data.flatMap(r => r.item_ids || []))];
   const sentSet = new Set();
   if (ids.length) {

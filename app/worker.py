@@ -248,10 +248,10 @@ def handle(r):
         n, noexp = build_pdf.build(items, docs, fq, fe, title)
         safe = "".join(c for c in title if c not in '\\/:*?"<>|')
         files = []
-        for path, label in ((fq, "문제"), (fe, "해설")):
+        for path, label, stem in ((fq, "문제", safe), (fe, "해설", f"{safe} 정답과 해설")):
             parts = split_pdf(path, MAX_MAIL_BYTES, d, label)
             for i, (p, sz) in enumerate(parts):
-                name = f"{safe}_{label}.pdf" if len(parts) == 1 else f"{safe}_{label}_{i + 1}.pdf"
+                name = f"{stem}.pdf" if len(parts) == 1 else f"{stem} ({i + 1}).pdf"
                 files.append((p, name, sz))
         nm = deliver(r, q, title, files, n, noexp)
     msg = "준비했어요." if nm == 0 else f"{r['email']}(으)로 보냈어요." if nm == 1 else f"{r['email']}(으)로 메일 {nm}통에 나눠 보냈어요."
