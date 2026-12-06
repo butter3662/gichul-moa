@@ -61,6 +61,9 @@ PM = json.load(open("data/pts_manual.json")) if os.path.exists("data/pts_manual.
 for it in items:
     if it["id"] in PM:
         it["pts"] = PM[it["id"]]
+# 생명과학Ⅱ는 소단원 키워드로 과목·단원을 다시 정한다 (세포와 물질대사/생물의 유전/생명과학에 흩어져 있음)
+from bio2 import reclassify
+print("bio2", reclassify(items, T, m))
 # 내용이 옮겨 간 다른 22개정 과목에도 함께 넣는다 (it["also"])
 from cross import add_also
 print("also", sum(add_also(items, T).values()))
